@@ -67,10 +67,16 @@ pub fn route_orthogonal(
         return Err(PathPlanError::NoPathFound);
     }
     let forbidden = forbidden_rectangles(&req.obstacles, margin)?;
-
-    let grid = Grid::build(&workspace, &forbidden);
     let start = req.start.point;
     let goal = req.goal.point;
+    if (start.x == goal.x || start.y == goal.y)
+        && req.clearance().hull_is_free(&[start, goal])
+    {
+        return Ok(OrthogonalPolyline {
+            points: vec![start, goal],
+        });
+    }
+    let grid = Grid::build(&workspace, &forbidden);
     let start_cell = grid.locate(start).ok_or(PathPlanError::NoPathFound)?;
     let goal_cell = grid.locate(goal).ok_or(PathPlanError::NoPathFound)?;
 

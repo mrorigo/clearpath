@@ -849,6 +849,10 @@ The endpoints need an L each, because a query point sits anywhere inside its cel
 each L stay within that cell, so they are clear by the same argument. Start and goal in the same
 cell get a single L and no detour through the centre.
 
+Before grid search, an axis-aligned start-to-goal segment that passes the full `Clearance` check
+is returned directly. This preserves an already-clear lane line and is the shortest possible
+rectilinear route; all other routes retain the cell-centre construction and per-leg verification.
+
 `PortConstraint::direction` does not apply here: a rectilinear segment is axis-aligned, so an
 arbitrary requested direction cannot be honoured. That is documented rather than silently
 half-applied.

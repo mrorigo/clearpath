@@ -5,7 +5,7 @@
 
 mod common;
 use common::{box_poly, p, WORKSPACE};
-use clearpath::geom::{Point2D, Polygon};
+use clearpath::geom::{BoundingBox, Point2D, Polygon};
 use clearpath::{Config, PathPlanError, PathPlanner, PortConstraint, Route, RouteKind, RouteRequest};
 use proptest::prelude::*;
 
@@ -63,6 +63,20 @@ fn open_space_is_an_l() {
     assert!(poly.points.len() <= 3, "expected at most one corner, got {:?}", poly.points);
     assert!(poly.is_axis_aligned());
     check(&req);
+}
+
+#[test]
+fn clear_axis_aligned_route_keeps_the_endpoint_line() {
+    let workspace = BoundingBox::new(p(0.0, 0.0), p(12.0, 65.0));
+    let obstacle = box_poly([4.0, 431.0 / 8.0, 8.0, 433.0 / 8.0]);
+    let mut req = request(vec![obstacle], p(2.0, 57.0), p(10.0, 57.0), 1.0);
+    req.workspace = workspace;
+
+    let mut planner = PathPlanner::new();
+    let poly = planner.route_orthogonal(&req).unwrap();
+
+    assert_eq!(poly.points, vec![req.start.point, req.goal.point]);
+    assert!(req.clearance().hull_is_free(&poly.points));
 }
 
 /// The router's verification used to sample each leg at nine points, so a blocked stretch
